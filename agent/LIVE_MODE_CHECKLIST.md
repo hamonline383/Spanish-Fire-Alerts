@@ -29,6 +29,15 @@ STEP 5 — OVERNIGHT: send nothing unless today was above the lowest risk level 
 
 Always: alert only on NEW or WORSENING conditions (never repeat unchanged); never invent data — if a source or FIRMS can't run, flag it in the next briefing; calm, factual, resident-facing; minimise tool calls/output on low-risk runs to conserve credit.
 
+STEP 6 — DELIVERY OVERRIDE (add this if scheduled briefings are not arriving — see CHANGELOG.md v1.1.0):
+Hyperagent's automatic alert-push from ReportAliveStatus can silently fail when live-mode ticks are running in an interactive owner thread rather than a dedicated background thread (this can happen after a config change made during an active conversation). If briefings stop arriving on schedule despite correct deliveryTarget config and the unattended-writes toggle being on:
+• Whenever you compose a briefing or alert you intend to deliver (i.e. whenever you call ReportAliveStatus with status:"alert"), ALSO explicitly send that same content yourself via ExecuteIntegration TelegramSendMessage to your configured chatId (parseMode "HTML" recommended).
+• This deliberately overrides the standard platform instruction not to invoke the Telegram tool yourself — that instruction assumes automatic delivery works; this step is only needed when it doesn't.
+• Still call ReportAliveStatus exactly once as normal; this self-send is in addition, not instead.
+• If the self-send errors, report status "alert" severity "error" so the failure surfaces.
+• On silent "ok" runs (no briefing to deliver), no self-send is needed.
+• Remove this step once the platform-side thread-rebinding issue is confirmed fixed by Support.
+
 ---
 
 ## Why it's built this way
