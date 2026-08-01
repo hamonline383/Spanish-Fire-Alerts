@@ -4,6 +4,21 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.2.0] — 2026-08-01
+
+### Changed
+
+**FIRMS skill upgraded to v3 — EFFIS WFS permanently removed**
+
+The EU EFFIS WFS endpoint (`ies-ows.jrc.ec.europa.eu/effis`) failed on every production run throughout the 2026 fire season with Oracle DB errors, and never returned usable data. It has been removed from the skill rather than preserved as a failing optional path.
+
+- `skills/firms-hotspot-check/firms_check.py` — v1 → v3: EFFIS code removed; `FIRMS_BASE` constant rename; User-Agent bumped to `SerraFireWatch/3.0`; cleaner section structure and output headers.
+- `skills/firms-hotspot-check/SKILL.md` — documentation synced with v3 runtime behaviour (EFFIS section removed; updated run instructions and `SUMMARY_JSON` field list).
+- `examples/serra-naquera/SYSTEM_PROMPT.md` — production prompt updated: EFFIS references removed from satellite source; **Language section added** (English-only output rule); **AEMET weather section expanded** (SW/W wind directional risk for Serra valley, dry-storm/DANA alerts, temperature+humidity as independent risk factors, IPIF index, tomorrow's forecast flag); **briefing structure updated** to include a Weather & fire conditions section (#3) and CV-25/CV-50 road-closure watch; level descriptions now use 🟢/🟡/🔴 emojis with English descriptions.
+- `docs/DATA_SOURCES.md` — EFFIS removed from universal sources list; Serra satellite line updated to FIRMS-only v3; weather and yesterday-delta notes added.
+
+---
+
 ## [1.1.0] — 2026-07-22
 
 ### Fixed
