@@ -4,6 +4,39 @@ All notable changes to this project will be documented here.
 
 ---
 
+## [1.3.0] — 2026-08-04
+
+### Changed
+
+**Model downgraded to Haiku 4.5 + effort:low — ~67% cost reduction**
+
+Sonnet-latest was consuming approximately $8.30/month across ~360 scheduled runs/month (12 runs/day, mix of Level 1 standdowns, Level 2 tripwires, and full morning/evening briefings). The task profile — structured checklist, templated output, fixed data sources — is well-suited to a lighter model.
+
+- `modelId`: `sonnet-latest` → `claude-haiku-4-5-20251001`
+- `effort`: `low` (reduces thinking-token budget; no impact on tool execution or output format)
+- Estimated monthly cost: ~$8.30 → ~$2.76 (saving ~$5.50/month)
+- Validated on two live test runs on a Level 2 day (2026-08-04, Z.2=2 / Z.3=3): FWS calculation correct, Telegram format intact, FIRMS ran cleanly, news and GVA sources loaded.
+
+**AEMET tomorrow forecast — step 2b rewritten**
+
+The previous instruction told the agent to extract a "fire danger" index from the AEMET municipal page and flag if tomorrow was "Muy alto" or "Extremo." No such index exists on that page; the briefing's 👉 Tomorrow line consistently returned "data not retrieved."
+
+Fix:
+- Removed the fire-danger-index instruction entirely.
+- Step 2b(iv) now explicitly extracts tomorrow's max temperature, wind direction, and wind speed from the **7-day summary table** on the AEMET Serra municipal page (`https://www.aemet.es/en/eltiempo/prediccion/municipios/serra-id46228`). These parameters are reliably present in the page's static HTML (no JS required for the summary row).
+- Risk assessment logic: flag ⚠️ if tomorrow shows max temp ≥35°C OR SW/W winds ≥30 km/h.
+- Output phrase: "Tomorrow: [temp]°C max, [wind dir] [speed] km/h — [Low/Moderate/Elevated]." If the GVA NivelPreemergenciaList already has a declared tomorrow row (typically available from afternoon of the current day), use that as the authoritative level and add the weather detail alongside it.
+
+**GVA NivelPreemergenciaList — tomorrow-row check added to step 2a**
+
+Step 2a now also checks whether a row for tomorrow has already been declared in the table. The GVA typically publishes the next day's Zona 2 level during the afternoon. When present, it is used as the authoritative tomorrow figure in the briefing and overrides the AEMET weather-parameter inference.
+
+### Files changed
+- `examples/serra-naquera/LIVE_MODE_CHECKLIST.md` — steps 2a and 2b updated; step 2 restructured as parallel sub-steps a–d matching production; AEMET PDF reference removed.
+- `CHANGELOG.md` — this entry.
+
+---
+
 ## [1.2.0] — 2026-08-01
 
 ### Changed
